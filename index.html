@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard de IMC Saludable</title>
+  <!-- Fuente con un tono más editorial para reforzar la estética del dashboard -->
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+    /* Variables de diseño para mantener una identidad visual coherente */
+    :root {
+      --bg: #f8f9fa;
+      --surface: #ffffff;
+      --surface-muted: #f3f7fb;
+      --border: #dfe7ef;
+      --text: #15304a;
+      --text-soft: #577189;
+      --blue: #0d6efd;
+      --blue-dark: #0a4fb7;
+      --green: #20c997;
+      --green-dark: #138a68;
+      --warning: #f59f00;
+      --danger: #e03131;
+      --shadow: 0 18px 40px rgba(20, 48, 74, 0.08);
+      --radius-lg: 24px;
+      --radius-md: 18px;
+      --radius-sm: 14px;
+    }
+
+    /* Modo oscuro */
+    .dark {
+      --bg: #121212;
+      --surface: #1e1e1e;
+      --surface-muted: #2a2a2a;
+      --border: #404040;
+      --text: #e0e0e0;
+      --text-soft: #a0a0a0;
+      --blue: #4a9eff;
+      --blue-dark: #1e7bff;
+      --green: #4ade80;
+      --green-dark: #22c55e;
+      --warning: #fbbf24;
+      --danger: #ef4444;
+      --shadow: 0 18px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Reset ligero para asegurar una base consistente */
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Plus Jakarta Sans", "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at top right, rgba(13, 110, 253, 0.10), transparent 28%),
+        radial-gradient(circle at bottom left, rgba(32, 201, 151, 0.10), transparent 30%),
+        var(--bg);
+      color: var(--text);
+    }
+
+    /* Contenedor general del dashboard */
+    .app-shell {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 32px 20px 48px;
+    }
+
+    /* Cabecera principal con resumen visual */
+    .hero {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .hero-card,
+    .card {
+      background: var(--surface);
+      border: 1px solid rgba(223, 231, 239, 0.8);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+    }
+
+    .hero-card {
+      padding: 28px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      inset: auto -40px -55px auto;
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, rgba(13, 110, 253, 0.16), rgba(32, 201, 151, 0.14));
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(13, 110, 253, 0.10);
+      color: var(--blue-dark);
+      font-size: 0.88rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .hero h1 {
+      margin: 18px 0 12px;
+      font-size: clamp(2rem, 3vw, 3rem);
+      line-height: 1.05;
+    }
+
+    .hero p {
+      max-width: 720px;
+      margin: 0;
+      color: var(--text-soft);
+      line-height: 1.7;
+    }
+
+    /* Tarjetas rápidas para reforzar el formato dashboard */
+    .hero-stats {
+      display: grid;
+      gap: 16px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      margin-top: 24px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .mini-stat {
+      padding: 18px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(180deg, #ffffff, #f8fbff);
+      border: 1px solid var(--border);
+    }
+
+    .mini-stat span {
+      display: block;
+      color: var(--text-soft);
+      font-size: 0.88rem;
+      margin-bottom: 8px;
+    }
+
+    .mini-stat strong {
+      font-size: 1.6rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    /* Panel principal del dashboard */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: minmax(320px, 420px) 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .card {
+      padding: 24px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .card h2,
+    .card h3 {
+      margin: 0;
+      font-size: 1.1rem;
+    }
+
+    .card-subtitle {
+      margin-top: 6px;
+      color: var(--text-soft);
+      font-size: 0.94rem;
+      line-height: 1.6;
+    }
+
+    /* Formulario de cálculo */
+    .form-grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .field-group {
+      display: grid;
+      gap: 8px;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    label {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    input,
+    select,
+    button {
+      font: inherit;
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+    }
+
+    input:focus,
+    select:focus {
+      outline: none;
+      border-color: rgba(13, 110, 253, 0.55);
+      box-shadow: 0 0 0 4px rgba(13, 110, 253, 0.12);
+    }
+
+    .helper {
+      color: var(--text-soft);
+      font-size: 0.82rem;
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 999px;
+      padding: 14px 20px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--blue), var(--blue-dark));
+      color: #ffffff;
+      box-shadow: 0 12px 24px rgba(13, 110, 253, 0.22);
+    }
+
+    .btn-secondary {
+      background: #eef5fb;
+      color: var(--text);
+    }
+
+    .message {
+      min-height: 24px;
+      margin: 14px 0 0;
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    .message.error {
+      color: var(--danger);
+    }
+
+    .message.success {
+      color: var(--green-dark);
+    }
+
+    /* Resultado principal del IMC */
+    .result-panel {
+      margin-top: 22px;
+      padding: 20px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(180deg, #f8fbff, #f3fbf8);
+      border: 1px solid var(--border);
+    }
+
+    .result-value {
+      display: flex;
+      align-items: end;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .result-value strong {
+      font-size: clamp(2.3rem, 4vw, 3.5rem);
+      line-height: 1;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    /* Layout del bloque derecho */
+    .content-stack {
+      display: grid;
+      gap: 24px;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .stat-card {
+      padding: 18px;
+      border-radius: var(--radius-md);
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+    }
+
+    .stat-card span {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--text-soft);
+      margin-bottom: 8px;
+    }
+
+    .stat-card strong {
+      font-size: 1.5rem;
+      font-weight: 800;
+    }
+
+    .chart-wrap {
+      position: relative;
+      height: 340px;
+    }
+
+    /* Tarjeta de hábitos saludables */
+    .insight-card {
+      display: grid;
+      grid-template-columns: minmax(160px, 220px) 1fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .insight-badge {
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      border-radius: var(--radius-md);
+      color: #ffffff;
+      text-align: center;
+      min-height: 180px;
+    }
+
+    .insight-badge strong {
+      display: block;
+      font-size: 2.4rem;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .insight-badge span {
+      font-size: 0.95rem;
+      opacity: 0.92;
+    }
+
+    .insight-content p {
+      margin: 0 0 16px;
+      color: var(--text-soft);
+      line-height: 1.7;
+    }
+
+    .recommendations {
+      display: grid;
+      gap: 10px;
+    }
+
+    .recommendation-item {
+      display: flex;
+      align-items: start;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: #f7fafc;
+      border: 1px solid var(--border);
+    }
+
+    .recommendation-item::before {
+      content: "•";
+      color: var(--green-dark);
+      font-weight: 800;
+      line-height: 1;
+      margin-top: 2px;
+    }
+
+    /* Tabla de historial */
+    .table-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .history-count {
+      color: var(--text-soft);
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .table-shell {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 640px;
+      background: #ffffff;
+    }
+
+    thead {
+      background: #f2f7fb;
+    }
+
+    th,
+    td {
+      padding: 14px 16px;
+      text-align: left;
+      border-bottom: 1px solid #eaf0f6;
+      font-size: 0.94rem;
+    }
+
+    th {
+      color: var(--text-soft);
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    tbody tr:hover {
+      background: #f8fbff;
+    }
+
+    .empty-state {
+      padding: 26px;
+      text-align: center;
+      color: var(--text-soft);
+      background: #fbfdff;
+      border-radius: var(--radius-md);
+      border: 1px dashed var(--border);
+      line-height: 1.7;
+    }
+
+    /* Estados visuales por categoría de IMC */
+    .theme-underweight {
+      background: linear-gradient(135deg, #4dabf7, #1971c2);
+    }
+
+    .theme-normal {
+      background: linear-gradient(135deg, #20c997, #138a68);
+    }
+
+    .theme-overweight {
+      background: linear-gradient(135deg, #ffb703, #f77f00);
+    }
+
+    .theme-obesity {
+      background: linear-gradient(135deg, #f25f5c, #c1121f);
+    }
+
+    .pill-underweight {
+      background: rgba(77, 171, 247, 0.16);
+      color: #1971c2;
+    }
+
+    .pill-normal {
+      background: rgba(32, 201, 151, 0.16);
+      color: #138a68;
+    }
+
+    .pill-overweight {
+      background: rgba(255, 183, 3, 0.20);
+      color: #a45a00;
+    }
+
+    .pill-obesity {
+      background: rgba(242, 95, 92, 0.16);
+      color: #c1121f;
+    }
+
+    /* Ajustes responsivos para tablet y móvil */
+    @media (max-width: 1100px) {
+      .hero,
+      .dashboard-grid,
+      .insight-card {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-stats,
+      .stats-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 720px) {
+      .app-shell {
+        padding: 20px 14px 36px;
+      }
+
+      .hero-stats,
+      .stats-row,
+      .field-row {
+        grid-template-columns: 1fr;
+      }
+
+      .card,
+      .hero-card {
+        padding: 20px;
+      }
+
+      .chart-wrap {
+        height: 280px;
+      }
+
+      table {
+        min-width: 560px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Estructura principal del dashboard -->
+  <div class="app-shell">
+    <section class="hero">
+      <article class="hero-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px;">
+          <span class="eyebrow">Dashboard de Salud Personal</span>
+          <button id="themeToggle" class="btn btn-secondary" style="padding: 8px 12px; font-size: 0.8rem;">Modo Oscuro</button>
+        </div>
+        <h1>Seguimiento inteligente del IMC con historial y hábitos recomendados</h1>
+        <p>
+          Calcula tu indice de masa corporal, guarda automaticamente cada medicion
+          en el navegador y visualiza tu evolucion con un panel claro, moderno y orientado al bienestar.
+        </p>
+
+        <!-- Indicadores de resumen que se actualizan en tiempo real -->
+        <div class="hero-stats">
+          <div class="mini-stat">
+            <span>Ultimo IMC</span>
+            <strong id="heroBmi">--</strong>
+          </div>
+          <div class="mini-stat">
+            <span>Categoria actual</span>
+            <strong id="heroCategory">Sin datos</strong>
+          </div>
+          <div class="mini-stat">
+            <span>Registros guardados</span>
+            <strong id="heroRecords">0</strong>
+          </div>
+        </div>
+      </article>
+
+      <article class="hero-card">
+        <span class="eyebrow">Referencia OMS</span>
+        <h2 style="margin: 18px 0 12px; font-size: 1.45rem;">Rangos de clasificacion</h2>
+        <p style="margin-bottom: 18px;">
+          La tarjeta de feedback usa la clasificacion general de la OMS para orientar
+          el seguimiento del peso corporal en poblacion adulta.
+        </p>
+        <div class="recommendations">
+          <div class="recommendation-item">Bajo peso: IMC inferior a 18.5</div>
+          <div class="recommendation-item">Normopeso: IMC entre 18.5 y 24.9</div>
+          <div class="recommendation-item">Sobrepeso: IMC entre 25.0 y 29.9</div>
+          <div class="recommendation-item">Obesidad: IMC igual o superior a 30.0</div>
+        </div>
+      </article>
+    </section>
+
+    <section class="dashboard-grid">
+      <!-- Columna izquierda: calculadora -->
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <h2>Calculadora Inteligente</h2>
+            <p class="card-subtitle">
+              Introduce tus datos actuales para calcular tu IMC y anadir automaticamente el registro al historial.
+            </p>
+          </div>
+        </div>
+
+        <!-- Formulario con validaciones nativas y validaciones personalizadas -->
+        <form id="bmiForm" class="form-grid" novalidate>
+          <div class="field-row">
+            <div class="field-group">
+              <label for="age">Edad</label>
+              <input id="age" name="age" type="number" min="5" max="120" step="1" placeholder="Ej. 34" required>
+              <span class="helper">Rango recomendado: 5 a 120 anos.</span>
+            </div>
+            <div class="field-group">
+              <label for="sex">Sexo</label>
+              <select id="sex" name="sex" required>
+                <option value="">Selecciona</option>
+                <option value="Mujer">Mujer</option>
+                <option value="Hombre">Hombre</option>
+                <option value="Otro">Otro</option>
+              </select>
+              <span class="helper">Se usa para personalizar el contexto visual del registro.</span>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field-group">
+              <label for="height">Altura (cm)</label>
+              <input id="height" name="height" type="number" min="80" max="250" step="0.1" placeholder="Ej. 172" required>
+              <span class="helper">Introduce la altura en centimetros.</span>
+            </div>
+            <div class="field-group">
+              <label for="weight">Peso (kg)</label>
+              <input id="weight" name="weight" type="number" min="20" max="400" step="0.1" placeholder="Ej. 68.5" required>
+              <span class="helper">Debe ser mayor que 0 y coherente con el rango humano habitual.</span>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button type="submit" class="btn btn-primary">Calcular y guardar</button>
+            <button type="reset" class="btn btn-secondary">Limpiar formulario</button>
+          </div>
+
+          <span class="helper">Formula aplicada: IMC = peso / (altura / 100)^2</span>
+          <p id="formMessage" class="message" aria-live="polite"></p>
+        </form>
+
+        <!-- Bloque de resultado inmediato para reforzar la UX del calculo -->
+        <section class="result-panel" aria-live="polite">
+          <div class="result-value">
+            <strong id="resultBmi">--</strong>
+            <span id="resultCategory" class="pill">Pendiente</span>
+          </div>
+          <p id="resultDescription" class="card-subtitle" style="margin: 0;">
+            Completa el formulario para calcular tu IMC y generar un nuevo punto en la evolucion temporal.
+          </p>
+        </section>
+      </article>
+
+      <!-- Columna derecha: metricas, grafico y recomendaciones -->
+      <div class="content-stack">
+        <section class="card">
+          <div class="stats-row">
+            <div class="stat-card">
+              <span>IMC promedio</span>
+              <strong id="avgBmi">--</strong>
+            </div>
+            <div class="stat-card">
+              <span>Peso mas reciente</span>
+              <strong id="latestWeight">--</strong>
+            </div>
+            <div class="stat-card">
+              <span>Tendencia</span>
+              <strong id="trendLabel">Sin datos</strong>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h3>Panel de Evolucion</h3>
+              <p class="card-subtitle">La grafica refleja la evolucion del IMC registrada en este navegador.</p>
+            </div>
+          </div>
+
+          <!-- Lienzo donde Chart.js dibuja la serie temporal -->
+          <div class="chart-wrap">
+            <canvas id="bmiChart"></canvas>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h3>Feedback y Habitos Saludables</h3>
+              <p class="card-subtitle">Recomendaciones personalizadas a partir del ultimo IMC registrado.</p>
+            </div>
+          </div>
+
+          <!-- Tarjeta dinamica que cambia estilo y contenido segun la categoria -->
+          <div class="insight-card">
+            <div id="insightBadge" class="insight-badge theme-normal">
+              <div>
+                <strong id="insightBmi">--</strong>
+                <span id="insightCategory">Sin registros</span>
+              </div>
+            </div>
+
+            <div class="insight-content">
+              <p id="insightText">
+                Cuando calcules tu primer IMC, aqui veras una interpretacion visual junto con sugerencias practicas para consolidar habitos saludables.
+              </p>
+              <div id="recommendationsList" class="recommendations">
+                <div class="recommendation-item">Manten una rutina estable de actividad fisica semanal.</div>
+                <div class="recommendation-item">Prioriza un descanso nocturno suficiente y horarios regulares.</div>
+                <div class="recommendation-item">Haz seguimiento periodico para identificar cambios relevantes.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- Bloque inferior con historial tabular -->
+    <section class="card" style="margin-top: 24px;">
+      <div class="card-header">
+        <div>
+          <h3>Historial Detallado</h3>
+          <p class="card-subtitle">Lista cronologica de los registros guardados localmente en el navegador.</p>
+        </div>
+        <div class="table-actions">
+          <span id="historyCount" class="history-count">0 registros</span>
+          <button id="clearHistoryBtn" type="button" class="btn btn-secondary">Borrar historial</button>
+        </div>
+      </div>
+
+      <div class="table-shell">
+        <table aria-label="Historial de IMC">
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Peso (kg)</th>
+              <th>IMC</th>
+              <th>Categoria</th>
+            </tr>
+          </thead>
+          <tbody id="historyTableBody">
+            <tr>
+              <td colspan="4">
+                <div class="empty-state">Todavia no hay registros. El primer calculo se guardara automaticamente.</div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- Chart.js desde CDN para construir la grafica de evolucion -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    // Clave de almacenamiento local para persistir los registros entre sesiones.
+    const STORAGE_KEY = "imc_dashboard_records";
+
+    // Referencias a elementos del DOM para centralizar la logica visual.
+    const form = document.getElementById("bmiForm");
+    const formMessage = document.getElementById("formMessage");
+    const resultBmi = document.getElementById("resultBmi");
+    const resultCategory = document.getElementById("resultCategory");
+    const resultDescription = document.getElementById("resultDescription");
+    const heroBmi = document.getElementById("heroBmi");
+    const heroCategory = document.getElementById("heroCategory");
+    const heroRecords = document.getElementById("heroRecords");
+    const avgBmi = document.getElementById("avgBmi");
+    const latestWeight = document.getElementById("latestWeight");
+    const trendLabel = document.getElementById("trendLabel");
+    const insightBadge = document.getElementById("insightBadge");
+    const insightBmi = document.getElementById("insightBmi");
+    const insightCategory = document.getElementById("insightCategory");
+    const insightText = document.getElementById("insightText");
+    const recommendationsList = document.getElementById("recommendationsList");
+    const historyTableBody = document.getElementById("historyTableBody");
+    const historyCount = document.getElementById("historyCount");
+    const clearHistoryBtn = document.getElementById("clearHistoryBtn");
+
+    // Instancia del grafico para poder reconstruirlo sin duplicaciones.
+    let bmiChart = null;
+
+    // Utilidades de formato reutilizadas en todo el dashboard.
+    const dateFormatter = new Intl.DateTimeFormat("es-ES", {
+      dateStyle: "short",
+      timeStyle: "short"
+    });
+
+    // Recomendaciones contextualizadas por categoria de IMC.
+    const recommendationCatalog = {
+      underweight: {
+        pillClass: "pill-underweight",
+        badgeClass: "theme-underweight",
+        label: "Bajo peso",
+        description: "Tu IMC se encuentra por debajo del rango habitual. Conviene revisar la calidad de la alimentacion y asegurar una ingesta energetica suficiente.",
+        recommendations: [
+          "Aumenta la densidad nutricional de las comidas con proteinas magras, frutos secos, lacteos o legumbres.",
+          "Distribuye la ingesta en 4 o 5 tomas para facilitar el aporte calorico sin generar pesadez.",
+          "Combina fuerza suave y seguimiento profesional si existe perdida de peso no intencionada."
+        ]
+      },
+      normal: {
+        pillClass: "pill-normal",
+        badgeClass: "theme-normal",
+        label: "Normopeso",
+        description: "Tu IMC esta dentro del rango recomendado por la OMS. El objetivo ahora es sostener rutinas que favorezcan estabilidad y bienestar general.",
+        recommendations: [
+          "Manten entre 150 y 300 minutos semanales de actividad fisica moderada.",
+          "Organiza tus platos con verduras, proteina de calidad, hidratos integrales y buena hidratacion.",
+          "Sigue monitorizando el peso de forma periodica para detectar cambios con antelacion."
+        ]
+      },
+      overweight: {
+        pillClass: "pill-overweight",
+        badgeClass: "theme-overweight",
+        label: "Sobrepeso",
+        description: "Tu IMC se situa por encima del rango recomendado. Un abordaje gradual y consistente suele ser mas efectivo que cambios extremos.",
+        recommendations: [
+          "Empieza con objetivos realistas: caminar a diario, mejorar el descanso y reducir ultraprocesados.",
+          "Aumenta la fibra con verduras, fruta y legumbres para mejorar saciedad y control del apetito.",
+          "Valora medir cintura y revisar el patron alimentario completo, no solo el peso."
+        ]
+      },
+      obesity: {
+        pillClass: "pill-obesity",
+        badgeClass: "theme-obesity",
+        label: "Obesidad",
+        description: "El IMC se encuentra en un rango de obesidad. Es recomendable plantear un plan estructurado y, si es posible, acompanado por profesionales de salud.",
+        recommendations: [
+          "Prioriza cambios sostenibles: mas movimiento diario, mejor sueno y alimentacion planificada.",
+          "Consulta con profesionales si buscas un plan adaptado a tu contexto clinico y objetivos.",
+          "Evita estrategias rapidas o restrictivas; la adherencia a largo plazo es la clave."
+        ]
+      }
+    };
+
+    // Carga segura del historial almacenado en localStorage.
+    function getHistory() {
+      try {
+        const rawData = localStorage.getItem(STORAGE_KEY);
+        const parsed = rawData ? JSON.parse(rawData) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (error) {
+        console.error("No se pudo leer el historial del almacenamiento local.", error);
+        return [];
+      }
+    }
+
+    // Persistencia del historial actualizado en el navegador del usuario.
+    function saveHistory(history) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
+    }
+
+    // Redondeo homogeneo para evitar resultados largos e inconsistentes.
+    function roundToOne(value) {
+      return Math.round(value * 10) / 10;
+    }
+
+    // Clasificacion OMS simplificada para adultos.
+    function classifyBmi(bmi) {
+      if (bmi < 18.5) return "underweight";
+      if (bmi < 25) return "normal";
+      if (bmi < 30) return "overweight";
+      return "obesity";
+    }
+
+    // Valida coherencia de los datos antes de calcular y guardar.
+    function validateInputs(age, sex, height, weight) {
+      if (!Number.isFinite(age) || age < 5 || age > 120) {
+        return "La edad debe estar entre 5 y 120 anos.";
+      }
+
+      if (!sex) {
+        return "Selecciona un sexo para completar el registro.";
+      }
+
+      if (!Number.isFinite(height) || height <= 0 || height < 80 || height > 250) {
+        return "La altura debe estar entre 80 y 250 cm.";
+      }
+
+      if (!Number.isFinite(weight) || weight <= 0 || weight < 20 || weight > 400) {
+        return "El peso debe estar entre 20 y 400 kg.";
+      }
+
+      return "";
+    }
+
+    // Construye un registro listo para persistir y pintar en el dashboard.
+    function createRecord({ age, sex, height, weight, bmi }) {
+      const now = new Date();
+      const bmiValue = roundToOne(bmi);
+      const categoryKey = classifyBmi(bmiValue);
+      const category = recommendationCatalog[categoryKey].label;
+
+      return {
+        age,
+        sex,
+        height: roundToOne(height),
+        weight: roundToOne(weight),
+        bmi: bmiValue,
+        category,
+        categoryKey,
+        dateISO: now.toISOString()
+      };
+    }
+
+    // Muestra mensajes contextuales en el formulario.
+    function setFormMessage(message, type) {
+      formMessage.textContent = message;
+      formMessage.className = "message" + (type ? " " + type : "");
+    }
+
+    // Reconstruye la tabla de historial con los registros guardados.
+    function renderHistoryTable(history) {
+      historyCount.textContent = history.length + (history.length === 1 ? " registro" : " registros");
+
+      if (!history.length) {
+        historyTableBody.innerHTML = `
+          <tr>
+            <td colspan="4">
+              <div class="empty-state">Todavia no hay registros. El primer calculo se guardara automaticamente.</div>
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      historyTableBody.innerHTML = history
+        .slice()
+        .reverse()
+        .map((record) => `
+          <tr>
+            <td>${dateFormatter.format(new Date(record.dateISO))}</td>
+            <td>${record.weight.toFixed(1)}</td>
+            <td>${record.bmi.toFixed(1)}</td>
+            <td>${record.category}</td>
+          </tr>
+        `)
+        .join("");
+    }
+
+    // Genera el grafico temporal a partir del historial persistido.
+    function renderChart(history) {
+      const canvas = document.getElementById("bmiChart");
+      const labels = history.map((record) => dateFormatter.format(new Date(record.dateISO)));
+      const data = history.map((record) => record.bmi);
+
+      if (bmiChart) {
+        bmiChart.destroy();
+      }
+
+      bmiChart = new Chart(canvas, {
+        type: "line",
+        data: {
+          labels,
+          datasets: [
+            {
+              label: "Evolucion del IMC",
+              data,
+              borderColor: "#0d6efd",
+              backgroundColor: "rgba(32, 201, 151, 0.18)",
+              pointBackgroundColor: "#20c997",
+              pointBorderColor: "#ffffff",
+              pointBorderWidth: 2,
+              pointRadius: 5,
+              pointHoverRadius: 6,
+              borderWidth: 3,
+              fill: true,
+              tension: 0.35
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              display: true,
+              labels: {
+                color: "#15304a",
+                usePointStyle: true,
+                font: {
+                  family: "Plus Jakarta Sans"
+                }
+              }
+            },
+            tooltip: {
+              backgroundColor: "#15304a",
+              titleFont: {
+                family: "Plus Jakarta Sans"
+              },
+              bodyFont: {
+                family: "Plus Jakarta Sans"
+              },
+              callbacks: {
+                label(context) {
+                  return " IMC: " + Number(context.parsed.y).toFixed(1);
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: {
+                display: false
+              },
+              ticks: {
+                color: "#577189",
+                maxRotation: 0,
+                autoSkip: true
+              }
+            },
+            y: {
+              beginAtZero: false,
+              suggestedMin: data.length ? Math.max(10, Math.min(...data) - 3) : 15,
+              suggestedMax: data.length ? Math.max(...data) + 3 : 35,
+              grid: {
+                color: "rgba(87, 113, 137, 0.12)"
+              },
+              ticks: {
+                color: "#577189"
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // Calcula tendencia simple comparando los dos ultimos registros.
+    function getTrend(history) {
+      if (history.length < 2) {
+        return "Sin datos";
+      }
+
+      const last = history[history.length - 1].bmi;
+      const previous = history[history.length - 2].bmi;
+      const delta = roundToOne(last - previous);
+
+      if (delta > 0.1) return "Subiendo";
+      if (delta < -0.1) return "Bajando";
+      return "Estable";
+    }
+
+    // Actualiza KPIs, resultado destacado y tarjeta de recomendaciones.
+    function renderSummary(history) {
+      const total = history.length;
+      const latest = total ? history[total - 1] : null;
+
+      heroRecords.textContent = String(total);
+      avgBmi.textContent = total
+        ? (history.reduce((sum, item) => sum + item.bmi, 0) / total).toFixed(1)
+        : "--";
+      latestWeight.textContent = latest ? latest.weight.toFixed(1) + " kg" : "--";
+      trendLabel.textContent = getTrend(history);
+
+      if (!latest) {
+        heroBmi.textContent = "--";
+        heroCategory.textContent = "Sin datos";
+        resultBmi.textContent = "--";
+        resultCategory.textContent = "Pendiente";
+        resultCategory.className = "pill";
+        resultDescription.textContent = "Completa el formulario para calcular tu IMC y generar un nuevo punto en la evolucion temporal.";
+        insightBmi.textContent = "--";
+        insightCategory.textContent = "Sin registros";
+        insightBadge.className = "insight-badge theme-normal";
+        insightText.textContent = "Cuando calcules tu primer IMC, aqui veras una interpretacion visual junto con sugerencias practicas para consolidar habitos saludables.";
+        recommendationsList.innerHTML = `
+          <div class="recommendation-item">Manten una rutina estable de actividad fisica semanal.</div>
+          <div class="recommendation-item">Prioriza un descanso nocturno suficiente y horarios regulares.</div>
+          <div class="recommendation-item">Haz seguimiento periodico para identificar cambios relevantes.</div>
+        `;
+        return;
+      }
+
+      const categoryConfig = recommendationCatalog[latest.categoryKey];
+
+      heroBmi.textContent = latest.bmi.toFixed(1);
+      heroCategory.textContent = latest.category;
+      resultBmi.textContent = latest.bmi.toFixed(1);
+      resultCategory.textContent = latest.category;
+      resultCategory.className = "pill " + categoryConfig.pillClass;
+      resultDescription.textContent = categoryConfig.description;
+
+      insightBmi.textContent = latest.bmi.toFixed(1);
+      insightCategory.textContent = latest.category;
+      insightBadge.className = "insight-badge " + categoryConfig.badgeClass;
+      insightText.textContent = categoryConfig.description;
+      recommendationsList.innerHTML = categoryConfig.recommendations
+        .map((item) => `<div class="recommendation-item">${item}</div>`)
+        .join("");
+    }
+
+    // Orquesta el repintado completo de la interfaz desde una unica fuente de verdad.
+    function renderDashboard() {
+      const history = getHistory().sort((a, b) => new Date(a.dateISO) - new Date(b.dateISO));
+      renderSummary(history);
+      renderChart(history);
+      renderHistoryTable(history);
+    }
+
+    // Maneja el envio del formulario: valida, calcula, guarda y refresca el panel.
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      const age = Number(document.getElementById("age").value);
+      const sex = document.getElementById("sex").value;
+      const height = Number(document.getElementById("height").value);
+      const weight = Number(document.getElementById("weight").value);
+
+      const validationMessage = validateInputs(age, sex, height, weight);
+      if (validationMessage) {
+        setFormMessage(validationMessage, "error");
+        return;
+      }
+
+      // Formula del IMC: peso / (altura en metros al cuadrado).
+      const bmi = weight / Math.pow(height / 100, 2);
+      const newRecord = createRecord({ age, sex, height, weight, bmi });
+      const history = getHistory();
+
+      history.push(newRecord);
+      saveHistory(history);
+      renderDashboard();
+
+      setFormMessage("Registro guardado correctamente en el historial local.", "success");
+    });
+
+    // Limpia el mensaje del formulario al reiniciar los campos.
+    form.addEventListener("reset", () => {
+      setTimeout(() => {
+        setFormMessage("", "");
+      }, 0);
+    });
+
+    // Permite eliminar todo el historial guardado con confirmacion explicita.
+    clearHistoryBtn.addEventListener("click", () => {
+      const hasRecords = getHistory().length > 0;
+
+      if (!hasRecords) {
+        setFormMessage("No hay historial que borrar.", "error");
+        return;
+      }
+
+      const confirmed = window.confirm("Quieres borrar todo el historial de IMC guardado en este navegador?");
+      if (!confirmed) {
+        return;
+      }
+
+      localStorage.removeItem(STORAGE_KEY);
+      renderDashboard();
+      setFormMessage("Historial eliminado correctamente.", "success");
+    });
+
+    // Primer render al abrir la pagina para reconstruir el panel desde localStorage.
+    renderDashboard();
+
+    // Funcionalidad del botón de modo oscuro
+    const themeToggle = document.getElementById("themeToggle");
+    const body = document.body;
+
+    // Verificar si hay un tema guardado en localStorage
+    const savedTheme = localStorage.getItem("theme");
+    if (savedTheme === "dark") {
+      body.classList.add("dark");
+      themeToggle.textContent = "Modo Claro";
+    } else {
+      themeToggle.textContent = "Modo Oscuro";
+    }
+
+    // Alternar el tema al hacer clic
+    themeToggle.addEventListener("click", () => {
+      body.classList.toggle("dark");
+      const isDark = body.classList.contains("dark");
+      themeToggle.textContent = isDark ? "Modo Claro" : "Modo Oscuro";
+      localStorage.setItem("theme", isDark ? "dark" : "light");
+    });
+  </script>
+</body>
+</html>
